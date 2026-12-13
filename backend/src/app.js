@@ -73,6 +73,7 @@ const pages = [
   "/formations.html",
   "/realisations",
   "/publications",
+  "/publications/:slug",
   "/notre-cabinet",
   "/contact",
   "/centre.html",
