@@ -34,6 +34,7 @@ export default function FormulaireCommercial({
     "Hydraulique",
     "IA & Automatisation",
     "Digitalisation",
+    "Formation certifiante",
     "Autre demande"
   ];
 

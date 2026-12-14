@@ -346,24 +346,6 @@ export default function Publications() {
           </form>
         </section>
       </main>
-
-      {/* 5. PIED DE PAGE SOBRE DU SITE */}
-      <footer className="home-footer">
-        <div className="home-footer-inner">
-          <div className="footer-brand">
-            <strong>NumeriLab</strong> — Cabinet d’ingénierie, de conseil et de solutions numériques
-            <p className="footer-city">Bamako, Mali · numeri-lab.com</p>
-          </div>
-          <div className="footer-links">
-            <Link to="/expertises">Expertises</Link>
-            <Link to="/formations">Formations</Link>
-            <Link to="/realisations">Réalisations</Link>
-            <Link to="/publications">Publications</Link>
-            <Link to="/notre-cabinet">Notre cabinet</Link>
-            <Link to="/contact">Contact</Link>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

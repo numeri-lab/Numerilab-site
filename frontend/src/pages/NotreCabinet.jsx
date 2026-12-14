@@ -216,64 +216,6 @@ export default function NotreCabinet() {
           </div>
         </section>
       </main>
-
-      {/* FOOTER */}
-      <footer className="home-footer" role="contentinfo">
-        <div className="home-footer-inner">
-          <div className="footer-col-brand">
-            <div className="footer-logo">
-              NumeriLab
-            </div>
-            <p className="footer-tagline">
-              Cabinet d’ingénierie, de conseil et de solutions numériques.
-            </p>
-            <p className="footer-address">
-              Bamako, Mali · <a href="mailto:numerilab223@gmail.com">numerilab223@gmail.com</a>
-            </p>
-          </div>
-
-          <div className="footer-col-links">
-            <span className="footer-col-title">Navigation</span>
-            <ul className="footer-nav-list">
-              <li><Link to="/">Accueil</Link></li>
-              <li><Link to="/expertises">Expertises</Link></li>
-              <li><Link to="/formations">Formations</Link></li>
-              <li><Link to="/realisations">Réalisations</Link></li>
-              <li><Link to="/publications">Publications</Link></li>
-              <li><Link to="/notre-cabinet">Notre cabinet</Link></li>
-              <li><Link to="/contact">Contact</Link></li>
-            </ul>
-          </div>
-
-          <div className="footer-col-links">
-            <span className="footer-col-title">Expertises</span>
-            <ul className="footer-nav-list">
-              <li><Link to="/expertises/genie-civil">Génie civil</Link></li>
-              <li><Link to="/expertises/hydraulique">Hydraulique</Link></li>
-              <li><Link to="/expertises/ia-automatisation">IA & Automatisation</Link></li>
-              <li><Link to="/expertises/digitalisation">Digitalisation</Link></li>
-            </ul>
-          </div>
-
-          <div className="footer-col-contact">
-            <span className="footer-col-title">Contact rapide</span>
-            <p className="footer-contact-item">
-              WhatsApp : <a href="https://wa.me/22376547591">+223 76 54 75 91</a>
-            </p>
-            <p className="footer-contact-item">
-              Site web : <a href="https://numeri-lab.com">numeri-lab.com</a>
-            </p>
-          </div>
-        </div>
-
-        <div className="home-footer-bottom">
-          <p>© {new Date().getFullYear()} NumeriLab. Tous droits réservés.</p>
-          <div className="footer-bottom-links">
-            <Link to="/contact">Présenter votre projet</Link>
-            <Link to="/formations">Découvrir nos formations</Link>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

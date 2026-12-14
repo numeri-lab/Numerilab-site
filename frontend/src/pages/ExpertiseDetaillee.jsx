@@ -146,23 +146,6 @@ export default function ExpertiseDetaillee({ domaineKey }) {
           descriptionZone={`Transmettez-nous les éléments de votre projet en ${data.titre}. Notre équipe vous contacte pour organiser un premier échange technique d'évaluation.`}
         />
       </main>
-
-      {/* Pied de page sobre */}
-      <footer className="home-footer">
-        <div className="home-footer-inner">
-          <div className="footer-brand">
-            <strong>NumeriLab</strong> — {data.titre} ({data.pole})
-            <p className="footer-city">numeri-lab.com</p>
-          </div>
-          <div className="footer-links">
-            <Link to="/expertises">Toutes les expertises</Link>
-            <Link to="/formations">Formations</Link>
-            <Link to="/realisations">Réalisations</Link>
-            <Link to="/notre-cabinet">Notre cabinet</Link>
-            <Link to="/contact">Contact</Link>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

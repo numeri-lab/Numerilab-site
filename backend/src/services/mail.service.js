@@ -6,6 +6,28 @@ import path from "node:path";
 const dataDir = fileURLToPath(new URL("../../data/", import.meta.url));
 const contactsFile = path.join(dataDir, "contacts.json");
 
+const LINKEDIN_URL = "https://www.linkedin.com/company/numerilab25/";
+const FACEBOOK_URL = "https://www.facebook.com/profile.php?id=61576733231310";
+
+/**
+ * Échappe les caractères spéciaux HTML pour sécuriser les modèles d'emails
+ */
+function echapperHtml(valeur = "") {
+  return String(valeur)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
+/**
+ * Nettoie une chaîne destinée à un en-tête email (empêche l'injection CRLF)
+ */
+function nettoyerEntete(valeur = "") {
+  return String(valeur).replace(/[\r\n]+/g, " ").trim();
+}
+
 /**
  * Sauvegarde permanente d'un contact dans backend/data/contacts.json
  */
@@ -56,7 +78,108 @@ function obtenirTransporteur() {
 }
 
 /**
+ * Construit le contenu HTML et texte de l'accusé de réception envoyé au client
+ */
+export function construireAccuseReception(contact) {
+  const {
+    reference = "DEM-000",
+    prenom = "",
+    nom = "",
+    domaine = "Général"
+  } = contact;
+
+  const refSafe = echapperHtml(reference);
+  const prenomSafe = echapperHtml(prenom || nom || "Madame, Monsieur");
+  const domaineSafe = echapperHtml(domaine);
+
+  const sujet = nettoyerEntete(`Confirmation de réception de votre demande (${reference}) — NumeriLab`);
+
+  const html = `
+    <!DOCTYPE html>
+    <html lang="fr">
+    <head>
+      <meta charset="UTF-8">
+      <style>
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; background-color: #f7eff9; margin: 0; padding: 20px; color: #21182f; }
+        .container { max-width: 620px; margin: 0 auto; background: #ffffff; border-radius: 14px; overflow: hidden; border: 1px solid #ebdfee; box-shadow: 0 4px 18px rgba(33, 24, 47, 0.08); }
+        .header { background: linear-gradient(135deg, #882a94 0%, #551c5e 100%); color: #ffffff; padding: 28px 30px; text-align: left; }
+        .header h1 { margin: 0 0 6px; font-size: 22px; font-weight: 700; }
+        .header p { margin: 0; font-size: 13.5px; opacity: 0.92; }
+        .badge { display: inline-block; background: rgba(255, 255, 255, 0.22); padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600; margin-top: 10px; }
+        .body { padding: 28px 30px; line-height: 1.65; font-size: 14.5px; color: #332442; }
+        .summary-box { background: #faf4fb; border-left: 4px solid #882a94; padding: 14px 18px; border-radius: 6px; margin: 18px 0; }
+        .summary-box p { margin: 4px 0; font-size: 14px; }
+        .actions { margin: 24px 0 8px; text-align: center; }
+        .btn-wa { display: inline-block; background: #882a94; color: #ffffff !important; text-decoration: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; font-size: 14px; }
+        .footer { padding: 18px 30px; background: #fdfafd; border-top: 1px solid #ebdfee; text-align: center; font-size: 12px; color: #7f6e89; }
+        .footer a { color: #882a94; text-decoration: none; }
+      </style>
+    </head>
+    <body>
+      <div class="container">
+        <div class="header">
+          <h1>Votre demande a bien été reçue</h1>
+          <p>NumeriLab — Cabinet d’ingénierie, de conseil et de solutions numériques</p>
+          <span class="badge">Référence de dossier : ${refSafe}</span>
+        </div>
+        <div class="body">
+          <p>Bonjour <strong>${prenomSafe}</strong>,</p>
+          <p>
+            Merci d’avoir pris contact avec <strong>NumeriLab</strong>. Nous confirmons la bonne réception de votre demande.
+          </p>
+
+          <div class="summary-box">
+            <p><strong>Référence :</strong> ${refSafe}</p>
+            <p><strong>Domaine concerné :</strong> ${domaineSafe}</p>
+          </div>
+
+          <p>
+            Un ingénieur référent de notre équipe examine actuellement vos éléments et reviendra vers vous très prochainement pour convenir d’un premier échange d’évaluation.
+          </p>
+          <p>
+            Si vous souhaitez compléter votre dossier ou échanger directement avec nous dès maintenant, vous pouvez répondre à cet email ou nous écrire sur WhatsApp :
+          </p>
+
+          <div class="actions">
+            <a href="https://wa.me/22376547591" class="btn-wa">
+              Échanger sur WhatsApp (+223 76 54 75 91)
+            </a>
+          </div>
+        </div>
+        <div class="footer">
+          NumeriLab · Station CORRIDOR, Missabougou, Bamako, Mali<br />
+          <a href="https://numeri-lab.com">numeri-lab.com</a> ·
+          <a href="${LINKEDIN_URL}">LinkedIn</a> ·
+          <a href="${FACEBOOK_URL}">Facebook</a>
+        </div>
+      </div>
+    </body>
+    </html>
+  `;
+
+  const texte = `Bonjour ${prenom || nom || "Madame, Monsieur"},
+
+Merci d'avoir pris contact avec NumeriLab. Nous confirmons la bonne réception de votre demande.
+
+Référence de dossier : ${reference}
+Domaine concerné : ${domaine}
+
+Un ingénieur référent de notre équipe étudie vos éléments et reviendra vers vous très prochainement pour convenir d'un premier échange.
+
+Pour tout complément, vous pouvez répondre directement à cet email ou nous contacter sur WhatsApp au +223 76 54 75 91.
+
+Bien cordialement,
+L'équipe NumeriLab
+Station CORRIDOR, Missabougou, Bamako, Mali
+https://numeri-lab.com
+`;
+
+  return { sujet, html, texte };
+}
+
+/**
  * Envoi d'une notification email vers la boîte Gmail de NumeriLab
+ * + accusé de réception automatique vers l'adresse du client
  */
 export async function envoyerEmailContact(contact) {
   const {
@@ -84,7 +207,16 @@ export async function envoyerEmailContact(contact) {
     };
   }
 
-  const sujet = `[Nouveau Contact NumeriLab] ${domaine} — ${prenom} ${nom} (${reference})`;
+  const refSafe = echapperHtml(reference);
+  const prenomSafe = echapperHtml(prenom);
+  const nomSafe = echapperHtml(nom);
+  const emailSafe = echapperHtml(email);
+  const telSafe = echapperHtml(telephone || "");
+  const orgSafe = echapperHtml(organisation || "Non renseignée");
+  const domaineSafe = echapperHtml(domaine);
+  const descSafe = echapperHtml(description);
+
+  const sujet = nettoyerEntete(`[Nouveau Contact NumeriLab] ${domaine} — ${prenom} ${nom} (${reference})`);
 
   const corpsHtml = `
     <!DOCTYPE html>
@@ -116,39 +248,39 @@ export async function envoyerEmailContact(contact) {
         <div class="header">
           <h1>Nouvelle demande de contact</h1>
           <p>Reçue depuis le site web <strong>NumeriLab</strong></p>
-          <span class="badge">Réf : ${reference}</span>
+          <span class="badge">Réf : ${refSafe}</span>
         </div>
         <div class="body">
           <table class="info-grid">
             <tr>
               <td class="info-label">Client :</td>
-              <td class="info-val"><strong>${prenom} ${nom}</strong></td>
+              <td class="info-val"><strong>${prenomSafe} ${nomSafe}</strong></td>
             </tr>
             <tr>
               <td class="info-label">Email :</td>
-              <td class="info-val"><a href="mailto:${email}" style="color: #882a94; text-decoration: none;">${email}</a></td>
+              <td class="info-val"><a href="mailto:${emailSafe}" style="color: #882a94; text-decoration: none;">${emailSafe}</a></td>
             </tr>
             <tr>
               <td class="info-label">Téléphone :</td>
-              <td class="info-val">${telephone ? `<a href="tel:${telephone}" style="color: #882a94; text-decoration: none;">${telephone}</a>` : "Non renseigné"}</td>
+              <td class="info-val">${telSafe ? `<a href="tel:${telSafe}" style="color: #882a94; text-decoration: none;">${telSafe}</a>` : "Non renseigné"}</td>
             </tr>
             <tr>
               <td class="info-label">Organisation / Entité :</td>
-              <td class="info-val">${organisation || "Non renseignée"}</td>
+              <td class="info-val">${orgSafe}</td>
             </tr>
             <tr>
               <td class="info-label">Domaine concerné :</td>
-              <td class="info-val"><strong style="color: #882a94;">${domaine}</strong></td>
+              <td class="info-val"><strong style="color: #882a94;">${domaineSafe}</strong></td>
             </tr>
           </table>
 
           <div class="message-box">
             <h3>Description du projet :</h3>
-            <p>${description}</p>
+            <p>${descSafe}</p>
           </div>
 
           <div class="actions">
-            <a href="mailto:${email}?subject=${encodeURIComponent("Re: Votre demande NumeriLab (" + reference + ")")}" class="btn-reply">
+            <a href="mailto:${emailSafe}?subject=${encodeURIComponent("Re: Votre demande NumeriLab (" + reference + ")")}" class="btn-reply">
               Répondre directement au client
             </a>
           </div>
@@ -180,19 +312,44 @@ Pour répondre au client, répondez directement à cet email.
   `;
 
   try {
-    const nomExpediteur = prenom || nom ? `${prenom} ${nom} (via NumeriLab)` : "NumeriLab Site Web";
+    const nomExpediteur = nettoyerEntete(
+      prenom || nom ? `${prenom} ${nom} (via NumeriLab)` : "NumeriLab Site Web"
+    );
     const info = await transporteur.sendMail({
-      from: `"${nomExpediteur}" <${expediteur}>`,
+      from: `"${nomExpediteur.replace(/"/g, "")}" <${expediteur}>`,
       to: destinataire,
-      replyTo: email,
+      replyTo: nettoyerEntete(email),
       subject: sujet,
       text: corpsTexte,
       html: corpsHtml
     });
 
     console.log(`[Email Contact] Succès : message ${reference} expédié à ${destinataire} (ID: ${info.messageId})`);
+
+    // Accusé de réception automatique vers le client (non bloquant)
+    let accuseEnvoye = false;
+    const clientEmail = nettoyerEntete(email);
+    if (clientEmail && clientEmail.includes("@") && clientEmail.toLowerCase() !== destinataire.toLowerCase()) {
+      try {
+        const ack = construireAccuseReception(contact);
+        await transporteur.sendMail({
+          from: `"NumeriLab" <${expediteur}>`,
+          to: clientEmail,
+          replyTo: destinataire,
+          subject: ack.sujet,
+          text: ack.texte,
+          html: ack.html
+        });
+        accuseEnvoye = true;
+        console.log(`[Accusé réception] Envoyé à ${clientEmail} (${reference})`);
+      } catch (ackErr) {
+        console.warn(`[Accusé réception] Échec non bloquant pour ${clientEmail} :`, ackErr.message);
+      }
+    }
+
     return {
       envoye: true,
+      accuseEnvoye,
       messageId: info.messageId
     };
   } catch (erreur) {
@@ -203,4 +360,3 @@ Pour répondre au client, répondez directement à cet email.
     };
   }
 }
-

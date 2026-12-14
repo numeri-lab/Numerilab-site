@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, Link } from "react-router-dom";
 import Navigation from "./components/Navigation.jsx";
+import Footer from "./components/Footer.jsx";
 import { applySeo } from "./utils/seo.js";
 import Accueil from "./pages/Accueil.jsx";
 import Expertises from "./pages/Expertises.jsx";
@@ -36,7 +37,8 @@ function Pages() {
   }, [pathname]);
 
   return (
-    <Routes>
+    <>
+      <Routes>
       <Route path="/" element={<Accueil />} />
 
       {/* Routes Expertises */}
@@ -117,7 +119,9 @@ function Pages() {
           </main>
         }
       />
-    </Routes>
+      </Routes>
+      <Footer />
+    </>
   );
 }
 
