@@ -1,6 +1,7 @@
 import React, { useEffect } from "react";
 import { BrowserRouter, Routes, Route, Navigate, useLocation, Link } from "react-router-dom";
 import Navigation from "./components/Navigation.jsx";
+import { applySeo } from "./utils/seo.js";
 import Accueil from "./pages/Accueil.jsx";
 import Expertises from "./pages/Expertises.jsx";
 import ExpertiseDetaillee from "./pages/ExpertiseDetaillee.jsx";
@@ -31,17 +32,7 @@ function Pages() {
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    const titres = {
-      "/": "Cabinet d’ingénierie & Solutions numériques",
-      "/expertises": "Nos expertises",
-      "/formations": "Nos formations",
-      "/realisations": "Nos réalisations",
-      "/publications": "Publications & Analyses",
-      "/notre-cabinet": "Notre cabinet",
-      "/contact": "Contact & Devis"
-    };
-    const titreActuel = titres[pathname] || "Cabinet d'ingénierie";
-    document.title = `${titreActuel} · NumeriLab`;
+    applySeo(pathname);
   }, [pathname]);
 
   return (

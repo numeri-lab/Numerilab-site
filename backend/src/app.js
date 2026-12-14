@@ -1,9 +1,11 @@
 import "dotenv/config";
 import express from "express";
 import compression from "compression";
+import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import formationsRoutes from "./routes/formations.routes.js";
 import { sauvegarderContact, envoyerEmailContact } from "./services/mail.service.js";
+import { injectSeoIntoHtml } from "./utils/seo.js";
 
 const app = express();
 app.disable("x-powered-by");
@@ -89,9 +91,14 @@ const pages = [
   "/nous-trouver.html",
   "/etudes-de-cas.html"
 ];
-app.get(pages, (req, res) => {
-  res.setHeader("Cache-Control", "no-cache");
-  res.sendFile(dist + "/index.html");
+app.get(pages, async (req, res, next) => {
+  try {
+    const html = await readFile(dist + "/index.html", "utf8");
+    res.setHeader("Cache-Control", "no-cache");
+    res.type("html").send(injectSeoIntoHtml(html, req.path));
+  } catch (err) {
+    next(err);
+  }
 });
 app.use(express.static(dist, { index: false, maxAge: "1d" }));
 app.use((error, req, res, next) => {
