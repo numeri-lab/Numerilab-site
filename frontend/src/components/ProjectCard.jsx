@@ -74,7 +74,7 @@ export default function ProjectCard({ projet, showDomainLink = true }) {
       {/* 1. VISUEL DE FOND COUVRANT TOUTE LA CARTE */}
       <div className="amje-card-bg-wrap project-card-media">
         <img
-          src={projet.image || "/uploads/background.png"}
+          src={projet.image || "/uploads/background.webp"}
           alt={projet.titre}
           className="amje-card-bg-img project-card-image"
           loading="lazy"

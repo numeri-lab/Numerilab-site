@@ -1,13 +1,17 @@
 import "dotenv/config";
 import express from "express";
+import compression from "compression";
 import { fileURLToPath } from "node:url";
 import formationsRoutes from "./routes/formations.routes.js";
 import { sauvegarderContact, envoyerEmailContact } from "./services/mail.service.js";
 
 const app = express();
+app.disable("x-powered-by");
+app.use(compression());
 app.use(express.json());
 const uploads = fileURLToPath(new URL("../uploads/", import.meta.url));
 const dist = fileURLToPath(new URL("../../frontend/dist/", import.meta.url));
+const distAssets = fileURLToPath(new URL("../../frontend/dist/assets/", import.meta.url));
 
 app.use("/api/formations", formationsRoutes);
 
@@ -57,10 +61,12 @@ app.post("/api/contact", async (req, res) => {
 });
 
 app.use("/api", (req, res) => res.status(404).json({ error: "Route inconnue" }));
-app.use("/uploads", express.static(uploads));
+app.use("/uploads", express.static(uploads, { maxAge: "7d" }));
 app.use("/uploads", (req, res) => res.sendStatus(404));
 // Preserve existing links to images and brochures.
-app.use("/media", express.static(uploads));
+app.use("/media", express.static(uploads, { maxAge: "7d" }));
+// Hashed Vite assets can be cached aggressively for 1 year.
+app.use("/assets", express.static(distAssets, { maxAge: "1y", immutable: true }));
 const pages = [
   "/",
   "/index.html",
@@ -83,8 +89,11 @@ const pages = [
   "/nous-trouver.html",
   "/etudes-de-cas.html"
 ];
-app.get(pages, (req, res) => res.sendFile(dist + "/index.html"));
-app.use(express.static(dist, { index: false }));
+app.get(pages, (req, res) => {
+  res.setHeader("Cache-Control", "no-cache");
+  res.sendFile(dist + "/index.html");
+});
+app.use(express.static(dist, { index: false, maxAge: "1d" }));
 app.use((error, req, res, next) => {
   console.error(error);
   res.status(500).json({ error: "Le service est momentanément indisponible." });

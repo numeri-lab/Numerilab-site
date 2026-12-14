@@ -31,7 +31,7 @@ summary:focus-visible {
 header {
   position: relative;
   color: white;
-  background: linear-gradient(90deg, rgba(19, 12, 38, .92), rgba(30, 17, 49, .69) 46%, rgba(20, 14, 31, .22)), url(/uploads/background.png) center 48%/cover;
+  background: linear-gradient(90deg, rgba(19, 12, 38, .92), rgba(30, 17, 49, .69) 46%, rgba(20, 14, 31, .22)), url(/uploads/background.webp) center 48%/cover;
   min-height: min(850px, 100svh);
   display: flex;
   flex-direction: column
