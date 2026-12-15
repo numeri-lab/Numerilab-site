@@ -47,8 +47,37 @@ Ouvrez http://127.0.0.1:8138. Arrêtez tout autre serveur utilisant ce port avan
 - `backend/src/routes/` et `backend/src/controllers/` contiennent l’API Express.
 - `backend/uploads/` contient toutes les images et la plaquette. Les fichiers sont accessibles par `/uploads/nom-du-fichier`. Ajoutez les images de formations dans `backend/uploads/formations/`.
 
-La compilation écrit dans `frontend/dist/`. Elle conserve les anciens fichiers de sortie et ne touche pas aux médias stockés dans `backend/uploads/`.
+La compilation écrit dans `frontend/dist/` (nettoyé automatiquement à chaque build) et ne touche pas aux médias stockés dans `backend/uploads/`.
 
-Les anciennes adresses en .html restent accessibles. Les anciennes adresses /media/ sont également prises en charge par Express.
+Les anciennes adresses en `.html` restent accessibles. Les anciennes adresses `/media/` sont également prises en charge par Express.
 
-La sauvegarde `avant-migration-express.tar.gz` conserve les sources et médias précédant la migration. Les dépendances et les fichiers compilés en sont exclus.
+## Publications & Revues (Sanity Studio)
+
+Les articles et revues du site sont gérés via **Sanity Studio** (projet `arpf5rat`, dataset `production`).
+
+### Accès pour les membres de l’équipe
+
+1. **Invitation (administrateur) :** depuis [sanity.io/manage](https://www.sanity.io/manage) → projet **NumeriLab** → **Members** → **Invite members**, saisissez l’adresse email du collaborateur avec le rôle **`Editor`** (pour rédiger et publier sans modifier les paramètres techniques) ou **`Administrator`**.
+2. **Première connexion :** chaque membre reçoit un email d’invitation de Sanity, clique sur le lien et crée son accès gratuit (avec Google ou GitHub en un clic).
+3. **Rédiger et publier un article :** à tout moment, depuis un ordinateur ou un téléphone, ouvrez l’interface du Studio :
+   - **Studio en ligne :** https://numerilab.sanity.studio
+4. Cliquez sur **Articles & Revues** → icône crayon (Créer) → rédigez l’article → ajoutez une photo de couverture (et éventuellement un fichier PDF pour une revue/étude) → cliquez sur **« Publish »**.
+5. En moins d’une minute, l’article apparaît automatiquement sur https://numeri-lab.com/publications ainsi que dans `https://numeri-lab.com/sitemap.xml` pour Google.
+
+*Astuce :* pour faire relire un article avant mise en ligne, enregistrez-le sans cliquer sur **« Publish »** ; il reste en brouillon (*Draft*), visible uniquement par l’équipe dans Sanity Studio.
+
+### Commandes Sanity (maintenance technique)
+
+```sh
+# Connexion CLI (première fois uniquement)
+npm run studio:login
+
+# Lancer Sanity Studio en local
+npm run studio:dev
+
+# Redéployer Sanity Studio après modification du schéma (studio/schemaTypes/)
+npm run studio:deploy
+
+# Migrer les articles locaux initiaux vers Sanity (avec un token Editor)
+SANITY_WRITE_TOKEN="votre-token" npm run sanity:migrate
+```
