@@ -6,6 +6,10 @@
     "build:watch": "npm run --prefix frontend build:watch",
     "dev": "npm run --prefix frontend dev",
     "start": "node backend/src/server.js",
-    "server": "node --watch backend/src/server.js"
+    "server": "node --watch backend/src/server.js",
+    "studio:login": "npm run --prefix studio login",
+    "studio:dev": "npm run --prefix studio dev",
+    "studio:deploy": "npm run --prefix studio deploy",
+    "sanity:migrate": "node --env-file=backend/.env backend/scripts/migrate-to-sanity.js"
   }
 }

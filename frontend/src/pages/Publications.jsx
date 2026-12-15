@@ -1,12 +1,12 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navigation from "../components/Navigation.jsx";
+import { chargerPublications } from "../api/publications.js";
 import {
-  articleALaUne,
-  articlesSecondaires,
-  toutesLesPublications,
-  thematiques,
-  formats
+  articleALaUne as initialALaUne,
+  articlesSecondaires as initialSecondaires,
+  toutesLesPublications as initialExplorer,
+  thematiques
 } from "../data/publicationsData.js";
 
 // Illustration SVG du graphe de réseau (conforme à la maquette)
@@ -79,9 +79,34 @@ function SecondaryIconIllustration() {
 }
 
 export default function Publications() {
+  const [articleALaUne, setArticleALaUne] = useState(initialALaUne);
+  const [articlesSecondaires, setArticlesSecondaires] = useState(initialSecondaires);
+  const [toutesLesPublications, setToutesLesPublications] = useState(initialExplorer);
   const [thematiqueActive, setThematiqueActive] = useState("Tous");
   const [formatActif, setFormatActif] = useState("Tous les formats");
   const [recherche, setRecherche] = useState("");
+
+  useEffect(() => {
+    const controller = new AbortController();
+    async function charger() {
+      try {
+        const res = await chargerPublications(controller.signal);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.articleALaUne) setArticleALaUne(data.articleALaUne);
+        if (Array.isArray(data?.articlesSecondaires) && data.articlesSecondaires.length > 0) {
+          setArticlesSecondaires(data.articlesSecondaires);
+        }
+        if (Array.isArray(data?.toutesLesPublications) && data.toutesLesPublications.length > 0) {
+          setToutesLesPublications(data.toutesLesPublications);
+        }
+      } catch {
+        // En cas d'indisponibilité, le catalogue local initial reste affiché
+      }
+    }
+    charger();
+    return () => controller.abort();
+  }, []);
 
   // Filtrage des articles pour la section "Explorer"
   const articlesFiltres = toutesLesPublications.filter((article) => {
@@ -89,10 +114,12 @@ export default function Publications() {
       thematiqueActive === "Tous" || article.thematique === thematiqueActive;
     const matchFormat =
       formatActif === "Tous les formats" || article.format === formatActif;
+    const q = recherche.trim().toLowerCase();
     const matchRecherche =
-      recherche === "" ||
-      article.titre.toLowerCase().includes(recherche.toLowerCase()) ||
-      article.chapo.toLowerCase().includes(recherche.toLowerCase());
+      q === "" ||
+      (article.titre || "").toLowerCase().includes(q) ||
+      (article.chapo || "").toLowerCase().includes(q) ||
+      (article.auteur || "").toLowerCase().includes(q);
     return matchThematique && matchFormat && matchRecherche;
   });
 

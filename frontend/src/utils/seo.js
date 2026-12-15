@@ -128,6 +128,30 @@ function setCanonical(href) {
   link.setAttribute("href", href);
 }
 
+export function applyArticleSeo(article) {
+  if (!article) return;
+  const title = `${article.titre} · Publications NumeriLab`;
+  const description = article.chapo || "Publication technique du cabinet NumeriLab.";
+  const image = article.image
+    ? article.image.startsWith("http")
+      ? article.image
+      : `${SITE_URL}${article.image}`
+    : `${SITE_URL}/uploads/publications-hero.jpg`;
+  const url = `${SITE_URL}/publications/${article.slug || article.id}`;
+
+  document.title = title;
+  setCanonical(url);
+  setMetaTag('meta[name="description"]', "name", "description", description);
+  setMetaTag('meta[property="og:type"]', "property", "og:type", "article");
+  setMetaTag('meta[property="og:title"]', "property", "og:title", title);
+  setMetaTag('meta[property="og:description"]', "property", "og:description", description);
+  setMetaTag('meta[property="og:url"]', "property", "og:url", url);
+  setMetaTag('meta[property="og:image"]', "property", "og:image", image);
+  setMetaTag('meta[name="twitter:title"]', "name", "twitter:title", title);
+  setMetaTag('meta[name="twitter:description"]', "name", "twitter:description", description);
+  setMetaTag('meta[name="twitter:image"]', "name", "twitter:image", image);
+}
+
 export function applySeo(pathname) {
   const seo = getSeoForPath(pathname);
 

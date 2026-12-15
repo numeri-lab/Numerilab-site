@@ -102,18 +102,30 @@ function escapeHtml(str = "") {
     .replace(/>/g, "&gt;");
 }
 
-export function resolveRouteSeo(reqPath = "/") {
+function resolveImageUrl(imageUrl) {
+  if (!imageUrl) return `${SITE_URL}/uploads/publications-hero.jpg`;
+  if (imageUrl.startsWith("https://cdn.sanity.io/")) {
+    const base = imageUrl.split("?")[0];
+    return `${base}?fm=jpg&w=1200&h=630&fit=crop&q=85`;
+  }
+  if (imageUrl.startsWith("http://") || imageUrl.startsWith("https://")) {
+    return imageUrl;
+  }
+  return `${SITE_URL}${imageUrl}`;
+}
+
+export function resolveRouteSeo(reqPath = "/", articleOverride = null) {
   const raw = reqPath !== "/" ? reqPath.replace(/\/+$/, "") : "/";
   const cleanPath = LEGACY_REDIRECT_MAP[raw] || raw;
 
   if (cleanPath.startsWith("/publications/")) {
     const slug = cleanPath.slice("/publications/".length);
-    const article = getArticleBySlug(slug);
+    const article = articleOverride || getArticleBySlug(slug);
     if (article) {
       return {
         title: `${article.titre} · Publications NumeriLab`,
-        description: article.chapo,
-        image: article.image ? `${SITE_URL}${article.image}` : `${SITE_URL}/uploads/publications-hero.jpg`,
+        description: article.chapo || "Publication technique du cabinet NumeriLab.",
+        image: resolveImageUrl(article.imageRaw || article.image),
         url: `${SITE_URL}/publications/${article.slug}`,
         type: "article"
       };
@@ -128,8 +140,8 @@ export function resolveRouteSeo(reqPath = "/") {
   };
 }
 
-export function injectSeoIntoHtml(html, reqPath) {
-  const seo = resolveRouteSeo(reqPath);
+export function injectSeoIntoHtml(html, reqPath, articleOverride = null) {
+  const seo = resolveRouteSeo(reqPath, articleOverride);
   const title = escapeHtml(seo.title);
   const description = escapeHtml(seo.description);
   const url = escapeHtml(seo.url);

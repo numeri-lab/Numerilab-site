@@ -4,7 +4,9 @@ import compression from "compression";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import formationsRoutes from "./routes/formations.routes.js";
+import publicationsRoutes from "./routes/publications.routes.js";
 import { sauvegarderContact, envoyerEmailContact } from "./services/mail.service.js";
+import { getAllArticleSlugs, getPublicationBySlug } from "./services/sanity.service.js";
 import { injectSeoIntoHtml } from "./utils/seo.js";
 
 const app = express();
@@ -16,6 +18,7 @@ const dist = fileURLToPath(new URL("../../frontend/dist/", import.meta.url));
 const distAssets = fileURLToPath(new URL("../../frontend/dist/assets/", import.meta.url));
 
 app.use("/api/formations", formationsRoutes);
+app.use("/api/publications", publicationsRoutes);
 
 app.post("/api/contact", async (req, res) => {
   const {
@@ -91,11 +94,53 @@ const pages = [
   "/nous-trouver.html",
   "/etudes-de-cas.html"
 ];
+// Sitemap XML dynamique (pages fixes + articles publiés depuis Sanity)
+const STATIC_SITEMAP_PATHS = [
+  "/",
+  "/expertises",
+  "/expertises/genie-civil",
+  "/expertises/hydraulique",
+  "/expertises/ia-automatisation",
+  "/expertises/digitalisation",
+  "/formations",
+  "/realisations",
+  "/publications",
+  "/notre-cabinet",
+  "/contact"
+];
+
+app.get("/sitemap.xml", async (req, res, next) => {
+  try {
+    const slugs = await getAllArticleSlugs();
+    const allPaths = [
+      ...STATIC_SITEMAP_PATHS,
+      ...slugs.map((s) => `/publications/${encodeURIComponent(s)}`)
+    ];
+    const xml =
+      `<?xml version="1.0" encoding="UTF-8"?>\n` +
+      `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+      allPaths
+        .map((p) => `  <url>\n    <loc>https://numeri-lab.com${p}</loc>\n  </url>`)
+        .join("\n") +
+      `\n</urlset>\n`;
+    res.setHeader("Cache-Control", "public, max-age=300");
+    res.type("application/xml").send(xml);
+  } catch (err) {
+    next(err);
+  }
+});
+
 app.get(pages, async (req, res, next) => {
   try {
     const html = await readFile(dist + "/index.html", "utf8");
+    let articleOverride = null;
+    if (req.path.startsWith("/publications/")) {
+      const slug = req.path.slice("/publications/".length).replace(/\/+$/, "");
+      const found = await getPublicationBySlug(slug);
+      articleOverride = found?.article || null;
+    }
     res.setHeader("Cache-Control", "no-cache");
-    res.type("html").send(injectSeoIntoHtml(html, req.path));
+    res.type("html").send(injectSeoIntoHtml(html, req.path, articleOverride));
   } catch (err) {
     next(err);
   }

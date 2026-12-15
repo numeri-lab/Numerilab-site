@@ -1,20 +1,71 @@
 import React, { useEffect, useState } from "react";
-import { useParams, Link, Navigate } from "react-router-dom";
+import { useParams, Link } from "react-router-dom";
 import Navigation from "../components/Navigation.jsx";
+import { chargerArticleParSlug } from "../api/publications.js";
 import { getArticleBySlug, tousLesArticles } from "../data/publicationsData.js";
+import { applyArticleSeo } from "../utils/seo.js";
 
 export default function ArticleDetail() {
   const { slug } = useParams();
   const [copieLien, setCopieLien] = useState(false);
 
-  const article = getArticleBySlug(slug);
+  const localInitial = getArticleBySlug(slug);
+  const [article, setArticle] = useState(localInitial);
+  const [articlesAssocies, setArticlesAssocies] = useState(
+    localInitial ? tousLesArticles.filter((a) => a.id !== localInitial.id).slice(0, 3) : []
+  );
+  const [chargement, setChargement] = useState(!localInitial);
 
   useEffect(() => {
     window.scrollTo(0, 0);
-    if (article) {
-      document.title = `${article.titre} · Publications NumeriLab`;
+    const localMatch = getArticleBySlug(slug);
+    setArticle(localMatch);
+    setArticlesAssocies(
+      localMatch ? tousLesArticles.filter((a) => a.id !== localMatch.id).slice(0, 3) : []
+    );
+    setChargement(!localMatch);
+
+    const controller = new AbortController();
+    async function charger() {
+      try {
+        const res = await chargerArticleParSlug(slug, controller.signal);
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.article) {
+            setArticle(data.article);
+            if (Array.isArray(data.articlesAssocies)) {
+              setArticlesAssocies(data.articlesAssocies);
+            }
+          }
+        }
+      } catch {
+        // Conserve le fallback local si présent
+      } finally {
+        setChargement(false);
+      }
     }
-  }, [slug, article]);
+    charger();
+    return () => controller.abort();
+  }, [slug]);
+
+  useEffect(() => {
+    if (article) {
+      applyArticleSeo(article);
+    }
+  }, [article]);
+
+  if (chargement) {
+    return (
+      <div className="article-not-found-page">
+        <header className="publications-hero-header">
+          <Navigation />
+          <div className="publications-hero-inner">
+            <h1 className="publications-main-title">Chargement de l'article<span>…</span></h1>
+          </div>
+        </header>
+      </div>
+    );
+  }
 
   if (!article) {
     return (
@@ -36,11 +87,6 @@ export default function ArticleDetail() {
       </div>
     );
   }
-
-  // Articles similaires / associés (excluant l'article courant)
-  const articlesAssocies = tousLesArticles
-    .filter((a) => a.id !== article.id)
-    .slice(0, 3);
 
   const copierLienArticle = () => {
     navigator.clipboard?.writeText(window.location.href);
@@ -120,6 +166,26 @@ export default function ArticleDetail() {
 
       {/* 2. CORPS PRINCIPAL DE L'ARTICLE */}
       <main className="article-main-body-container">
+        {/* BOUTON DE TÉLÉCHARGEMENT PDF (SI UNE REVUE OU ÉTUDE PDF EST JOINTE) */}
+        {article.pdfUrl && (
+          <div className="article-pdf-box">
+            <div className="article-pdf-info">
+              <span className="article-pdf-badge">DOCUMENT PDF</span>
+              <h3>{article.pdfTitre || "Télécharger la version PDF complète"}</h3>
+              <p>Conservez, imprimez ou partagez cette publication au format PDF.</p>
+            </div>
+            <a
+              href={article.pdfUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              download
+              className="btn"
+            >
+              Télécharger le PDF ↓
+            </a>
+          </div>
+        )}
+
         {/* BLOC « L'ESSENTIEL » (SYNTHÈSE EN TÊTE DE LECTURE) */}
         {article.essentiel && article.essentiel.length > 0 && (
           <aside className="article-essentiel-box" aria-label="L'essentiel de l'article">
