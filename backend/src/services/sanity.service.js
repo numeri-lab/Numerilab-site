@@ -33,7 +33,17 @@ const ARTICLES_GROQ = `*[_type == "article" && !(_id in path("drafts.**"))] | or
   "pdfUrl": pdfRevue.asset->url,
   pdfTitre,
   essentiel,
-  sections[]{ titre, contenu },
+  sections[]{
+    titre,
+    contenu,
+    blocs[]{
+      ...,
+      _type in ["imageSection", "image"] => {
+        ...,
+        "url": asset->url
+      }
+    }
+  },
   sources
 }`;
 
@@ -83,9 +93,25 @@ function normaliserArticleSanity(doc) {
     essentiel: Array.isArray(doc.essentiel) ? doc.essentiel.filter(Boolean) : [],
     sections: Array.isArray(doc.sections)
       ? doc.sections
-          .filter((s) => s && (s.titre || (Array.isArray(s.contenu) && s.contenu.length > 0)))
+          .filter(
+            (s) =>
+              s &&
+              (s.titre ||
+                (Array.isArray(s.blocs) && s.blocs.length > 0) ||
+                (Array.isArray(s.contenu) && s.contenu.length > 0))
+          )
           .map((s) => ({
             titre: s.titre || "",
+            blocs: Array.isArray(s.blocs)
+              ? s.blocs.map((b) =>
+                  b && (b._type === "imageSection" || b._type === "image")
+                    ? {
+                        ...b,
+                        url: optimiserImageSanity(b.url, 1200)
+                      }
+                    : b
+                )
+              : [],
             contenu: Array.isArray(s.contenu)
               ? s.contenu.filter(Boolean)
               : typeof s.contenu === "string"

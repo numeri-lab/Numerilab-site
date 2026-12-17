@@ -5,6 +5,123 @@ import { chargerArticleParSlug } from "../api/publications.js";
 import { getArticleBySlug, tousLesArticles } from "../data/publicationsData.js";
 import { applyArticleSeo } from "../utils/seo.js";
 
+function renderSpanChildren(block) {
+  const children = Array.isArray(block.children) ? block.children : [];
+  const markDefs = Array.isArray(block.markDefs) ? block.markDefs : [];
+
+  return children.map((child, idx) => {
+    let node = child.text || "";
+    const marks = Array.isArray(child.marks) ? child.marks : [];
+
+    marks.forEach((mark) => {
+      if (mark === "strong") {
+        node = <strong key={`s-${idx}`}>{node}</strong>;
+      } else if (mark === "em") {
+        node = <em key={`e-${idx}`}>{node}</em>;
+      } else if (mark === "code") {
+        node = <code key={`c-${idx}`} className="article-inline-code">{node}</code>;
+      } else {
+        const def = markDefs.find((d) => d._key === mark);
+        if (def && def._type === "link" && def.href) {
+          node = (
+            <a
+              key={`l-${idx}`}
+              href={def.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="article-inline-link"
+            >
+              {node}
+            </a>
+          );
+        }
+      }
+    });
+
+    return <React.Fragment key={child._key || idx}>{node}</React.Fragment>;
+  });
+}
+
+function renderSectionBlocs(blocs) {
+  if (!Array.isArray(blocs) || blocs.length === 0) return null;
+
+  const elements = [];
+  let i = 0;
+
+  while (i < blocs.length) {
+    const bloc = blocs[i];
+    if (!bloc) {
+      i += 1;
+      continue;
+    }
+
+    // Regroupement des éléments de liste consécutifs
+    if (bloc._type === "block" && bloc.listItem) {
+      const listType = bloc.listItem;
+      const items = [];
+      while (i < blocs.length && blocs[i]?._type === "block" && blocs[i]?.listItem === listType) {
+        items.push(
+          <li key={blocs[i]._key || i}>{renderSpanChildren(blocs[i])}</li>
+        );
+        i += 1;
+      }
+      const ListTag = listType === "number" ? "ol" : "ul";
+      elements.push(
+        <ListTag key={`list-${i}`} className="article-rich-list">
+          {items}
+        </ListTag>
+      );
+      continue;
+    }
+
+    if (bloc._type === "imageSection" || bloc._type === "image") {
+      if (bloc.url) {
+        elements.push(
+          <figure key={bloc._key || i} className="article-inline-figure">
+            <img
+              src={bloc.url}
+              alt={bloc.alt || bloc.legende || "Illustration de l'article"}
+              loading="lazy"
+            />
+            {bloc.legende && <figcaption>{bloc.legende}</figcaption>}
+          </figure>
+        );
+      }
+      i += 1;
+      continue;
+    }
+
+    if (bloc._type === "block") {
+      const textContent = (bloc.children || []).map((c) => c.text || "").join("").trim();
+      if (textContent) {
+        if (bloc.style === "h3") {
+          elements.push(
+            <h3 key={bloc._key || i} className="article-subheading">
+              {renderSpanChildren(bloc)}
+            </h3>
+          );
+        } else if (bloc.style === "blockquote") {
+          elements.push(
+            <blockquote key={bloc._key || i} className="article-quote">
+              {renderSpanChildren(bloc)}
+            </blockquote>
+          );
+        } else {
+          elements.push(
+            <p key={bloc._key || i} className="article-paragraph">
+              {renderSpanChildren(bloc)}
+            </p>
+          );
+        }
+      }
+    }
+
+    i += 1;
+  }
+
+  return elements;
+}
+
 export default function ArticleDetail() {
   const { slug } = useParams();
   const [copieLien, setCopieLien] = useState(false);
@@ -206,12 +323,14 @@ export default function ArticleDetail() {
           {article.sections && article.sections.length > 0 ? (
             article.sections.map((sec, i) => (
               <section key={i} className="article-content-section">
-                <h2 className="article-section-title">{sec.titre}</h2>
-                {sec.contenu.map((paragraphe, j) => (
-                  <p key={j} className="article-paragraph">
-                    {paragraphe}
-                  </p>
-                ))}
+                {sec.titre && <h2 className="article-section-title">{sec.titre}</h2>}
+                {Array.isArray(sec.blocs) && sec.blocs.length > 0 && renderSectionBlocs(sec.blocs)}
+                {Array.isArray(sec.contenu) &&
+                  sec.contenu.map((paragraphe, j) => (
+                    <p key={`p-${j}`} className="article-paragraph">
+                      {paragraphe}
+                    </p>
+                  ))}
               </section>
             ))
           ) : article.contenu ? (

@@ -7371,3 +7371,76 @@ footer.site-footer {
   font-size: 14px;
   color: #554460;
 }
+
+/* ==========================================================================
+   IMAGES & CONTENU ENRICHI DANS LES SECTIONS D'ARTICLES (PORTABLE TEXT)
+   ========================================================================== */
+.article-inline-figure {
+  margin: 26px 0;
+  padding: 0;
+  text-align: center;
+}
+
+.article-inline-figure img {
+  width: 100%;
+  max-height: 520px;
+  object-fit: cover;
+  border-radius: 14px;
+  border: 1px solid #ebdfee;
+  box-shadow: 0 8px 24px rgba(33, 24, 47, 0.08);
+  display: block;
+}
+
+.article-inline-figure figcaption {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: #6c5b78;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+.article-subheading {
+  font-size: 20px;
+  font-weight: 700;
+  color: #21182f;
+  margin: 24px 0 10px;
+  line-height: 1.35;
+}
+
+.article-quote {
+  margin: 22px 0;
+  padding: 16px 22px;
+  background: #faf4fb;
+  border-left: 4px solid #882a94;
+  border-radius: 0 10px 10px 0;
+  color: #3a2949;
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.65;
+}
+
+.article-rich-list {
+  margin: 14px 0 20px;
+  padding-left: 24px;
+  color: #3a2949;
+  line-height: 1.75;
+}
+
+.article-rich-list li {
+  margin-bottom: 8px;
+}
+
+.article-inline-code {
+  background: #f3eaf6;
+  color: #6d2c73;
+  padding: 2px 6px;
+  border-radius: 5px;
+  font-size: 0.9em;
+}
+
+.article-inline-link {
+  color: #882a94;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

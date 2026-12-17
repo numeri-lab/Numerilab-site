@@ -124,10 +124,75 @@ export default defineType({
               type: "string"
             }),
             defineField({
-              name: "contenu",
-              title: "Paragraphes",
+              name: "blocs",
+              title: "Contenu de la section (paragraphes, listes & images)",
+              description:
+                "Rédigez vos paragraphes et cliquez sur « + Insert → Image » dans la barre d'outils pour insérer une image juste après le titre, entre deux paragraphes ou à la fin.",
               type: "array",
-              of: [{ type: "text", rows: 4 }]
+              of: [
+                {
+                  type: "block",
+                  styles: [
+                    { title: "Paragraphe", value: "normal" },
+                    { title: "Sous-titre niveau 3", value: "h3" },
+                    { title: "Citation", value: "blockquote" }
+                  ],
+                  lists: [
+                    { title: "Liste à puces", value: "bullet" },
+                    { title: "Liste numérotée", value: "number" }
+                  ],
+                  marks: {
+                    decorators: [
+                      { title: "Gras", value: "strong" },
+                      { title: "Italique", value: "em" },
+                      { title: "Code", value: "code" }
+                    ],
+                    annotations: [
+                      {
+                        name: "link",
+                        type: "object",
+                        title: "Lien externe",
+                        fields: [
+                          {
+                            name: "href",
+                            type: "url",
+                            title: "URL",
+                            validation: (Rule) =>
+                              Rule.uri({ scheme: ["http", "https", "mailto"] })
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                },
+                {
+                  type: "image",
+                  name: "imageSection",
+                  title: "Image",
+                  options: { hotspot: true },
+                  fields: [
+                    defineField({
+                      name: "legende",
+                      title: "Légende affichée sous l'image (optionnel)",
+                      type: "string"
+                    }),
+                    defineField({
+                      name: "alt",
+                      title: "Description courte (SEO / accessibilité)",
+                      type: "string"
+                    })
+                  ]
+                }
+              ]
+            }),
+            defineField({
+              name: "contenu",
+              title: "Anciens paragraphes (format texte simple)",
+              description:
+                "Conservé automatiquement pour les articles déjà publiés. Pour insérer des images, utilisez le champ « Contenu de la section » ci-dessus.",
+              type: "array",
+              of: [{ type: "text", rows: 4 }],
+              hidden: ({ value }) => !value || value.length === 0
             })
           ],
           preview: {
